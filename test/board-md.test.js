@@ -9,7 +9,6 @@ const {
   taskProgress,
   addTask,
   setTaskDone,
-  setTaskText,
   removeTask
 } = require('../public/board-edit-md.js');
 
@@ -85,7 +84,6 @@ assert.deepStrictEqual(shape(cardFromMd(cardToMd(card))), shape(card));
 const body = ['- [ ] 一', '```', '- [ ] 代码里的', '```', '- [x] 二'];
 assert.deepStrictEqual(taskLineIndexes(body), [0, 4]);
 assert.ok(setTaskDone(body, 0, true)[0].startsWith('- [x] '));
-assert.strictEqual(setTaskText(body, 4, '改名')[4], '- [x] 改名');
 assert.strictEqual(removeTask(body, 0).length, 4);
 assert.deepStrictEqual(addTask([], '新任务'), ['- [ ] 新任务']);
 

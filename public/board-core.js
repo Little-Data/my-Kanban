@@ -337,11 +337,14 @@ async function getSiteSettings() {
   return settingsImpl();
 }
 
-function embedSnippet(settings, w, h, hideTopbar) {
+function embedSnippet(settings, w, h, hideTopbar, theme) {
   const site = String((settings && settings.siteUrl) || '').trim().replace(/\/+$/, '');
   if (!site) return '';
-  // embed=1 保证任何情况下都是仅预览；showtopbar=1 表示显示顶栏
-  const page = 'boards/' + encodeURIComponent(boardName) + '.html?embed=1' + (hideTopbar ? '' : '&showtopbar=1');
+  // embed=1 保证任何情况下都是仅预览；showtopbar=1 表示显示顶栏；theme 指定主题（省略=跟随系统）
+  const page =
+    'boards/' + encodeURIComponent(boardName) + '.html?embed=1' +
+    (hideTopbar ? '' : '&showtopbar=1') +
+    (theme && theme !== 'system' ? '&theme=' + theme : '');
   const title = String((settings && settings.title) || '看板').replace(/"/g, '&quot;');
   return (
     '<iframe src="' + site + '/' + page + '" width="' + w + '" height="' + h +
@@ -349,13 +352,15 @@ function embedSnippet(settings, w, h, hideTopbar) {
   );
 }
 
-// 预览始终带 embed=1（仅预览），顶栏按勾选状态控制（与生成的代码行为一致）
-function embedPreviewSrc(hideTopbar) {
+// 预览始终带 embed=1（仅预览），顶栏与主题按选择配置（与生成的代码行为一致）
+function embedPreviewSrc(hideTopbar, theme) {
   const u = new URL(location.href);
   u.searchParams.delete('embed');
   u.searchParams.delete('showtopbar');
+  u.searchParams.delete('theme');
   u.searchParams.set('embed', '1');
   if (!hideTopbar) u.searchParams.set('showtopbar', '1');
+  if (theme && theme !== 'system') u.searchParams.set('theme', theme);
   return u.href;
 }
 
@@ -364,9 +369,9 @@ function updateEmbedPreview() {
   if ($('#embed-modal').hidden) return;
   const ifr = $('#embed-preview');
   const wrap = $('#embed-preview-wrap');
-  const w = Math.min(4000, Math.max(200, Number($('#embed-w').value) || 800));
-  const h = Math.min(4000, Math.max(200, Number($('#embed-h').value) || 600));
-  const wantSrc = embedPreviewSrc($('#embed-hide-topbar').checked);
+  const w = Math.min(4000, Math.max(200, Number($('#embed-w').value) || 900));
+  const h = Math.min(4000, Math.max(200, Number($('#embed-h').value) || 300));
+  const wantSrc = embedPreviewSrc($('#embed-hide-topbar').checked, $('#embed-theme').value);
   if (ifr.getAttribute('src') !== wantSrc) ifr.setAttribute('src', wantSrc);
 
   const wrapW = wrap.clientWidth;
@@ -386,10 +391,11 @@ async function refreshEmbed() {
   } catch {
     /* 读不到设置时给出提示 */
   }
-  const w = Math.min(4000, Math.max(200, Number($('#embed-w').value) || 800));
-  const h = Math.min(4000, Math.max(200, Number($('#embed-h').value) || 600));
+  const w = Math.min(4000, Math.max(200, Number($('#embed-w').value) || 900));
+  const h = Math.min(4000, Math.max(200, Number($('#embed-h').value) || 300));
   const hideTopbar = $('#embed-hide-topbar').checked;
-  const code = embedSnippet(settings, w, h, hideTopbar);
+  const theme = $('#embed-theme').value;
+  const code = embedSnippet(settings, w, h, hideTopbar, theme);
   $('#embed-code').value = code;
   const hint = $('#embed-hint');
   hint.hidden = !!code;
@@ -482,6 +488,7 @@ $('#embed-modal').onclick = (e) => {
 $('#embed-w').oninput = refreshEmbed;
 $('#embed-h').oninput = refreshEmbed;
 $('#embed-hide-topbar').onchange = refreshEmbed;
+$('#embed-theme').onchange = refreshEmbed;
 $('#embed-copy').onclick = copyEmbed;
 
 $('#lightbox-close').onclick = closeLightbox;

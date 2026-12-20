@@ -625,6 +625,15 @@ body.embed #board-desc {
   width: 90px;
 }
 
+.embed-sizes select {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
 #embed-code {
   min-height: 100px;
   font-family: Consolas, "Courier New", monospace;
