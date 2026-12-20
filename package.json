@@ -1,0 +1,16 @@
+{
+  "name": "kanban",
+  "version": "1.0.0",
+  "private": true,
+  "description": "基于 Markdown 的网页看板应用",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "start": "node server.js",
+    "export": "node export.js",
+    "test": "node test/board-md.test.js && node test/api.test.js"
+  },
+  "dependencies": {
+    "marked": "^18.4.2",
+    "sortablejs": "^1.15.7"
+  }
+}

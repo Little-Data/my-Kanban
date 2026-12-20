@@ -1,0 +1,51 @@
+# 推送到 main 后自动导出并部署到 GitHub Pages
+#
+# 站点地址（嵌入代码用）按以下优先级：
+#   1. 仓库变量 SITE_URL（Settings -> Variables），支持自定义域名，如 https://example.com
+#      未配置时默认可用 https://<用户名>.github.io/<仓库名>
+#   2. data/settings.json 的 siteUrl
+# 产物为纯查看的 output/ 目录，整体作为 Pages 制品，不含任何编辑代码。
+#
+# 若默认分支不是 main，请修改 branches。
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - run: npm ci
+
+      # 导出全部看板；如需只导出部分：node export.js 看板A 看板B
+      - run: node export.js
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: output
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

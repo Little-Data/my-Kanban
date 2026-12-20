@@ -1,0 +1,9 @@
+{
+  "title": "看板",
+  "defaultColumns": [
+    "待办",
+    "进行中",
+    "已完成"
+  ],
+  "siteUrl": ""
+}

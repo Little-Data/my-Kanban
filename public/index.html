@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>看板</title>
+  <link rel="icon" href="data:,">
+  <script>
+    // 提前应用存储的主题，避免深色偏好下闪白
+    try {
+      var t = localStorage.getItem('kanban-theme');
+      if (t && t !== 'system') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="app-title">看板</h1>
+    <div class="actions">
+      <input id="search-input" class="search" placeholder="搜索看板" maxlength="100">
+      <button id="theme-btn" title="点击切换主题">跟随系统</button>
+      <!--EDIT_ONLY--><button id="settings-btn">设置</button>
+      <button id="export-btn" class="primary">导出选中看板</button><!--/EDIT_ONLY-->
+    </div>
+  </header>
+
+  <main>
+    <!--EDIT_ONLY--><div id="settings-panel" class="panel" hidden>
+      <label>站点标题
+        <input id="setting-title" maxlength="50">
+      </label>
+      <label>新看板默认列（用逗号分隔）
+        <input id="setting-columns" maxlength="200">
+      </label>
+      <label>网站URL（用于生成嵌入代码，如 https://user.github.io/kanban）
+        <input id="setting-site-url" placeholder="https://" maxlength="300">
+      </label>
+      <div class="actions">
+        <button id="settings-save" class="primary">保存设置</button>
+        <button id="settings-cancel">取消</button>
+      </div>
+    </div>
+
+    <form id="new-form" class="new-board">
+      <input id="new-name" placeholder="新看板名称" maxlength="50" required>
+      <button type="submit" class="primary">新建看板</button>
+    </form><!--/EDIT_ONLY-->
+
+    <div id="boards" class="board-grid"></div>
+    <p id="empty-tip" class="empty" hidden></p>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="theme.js"></script>
+  <script src="list.js"></script>
+</body>
+</html>

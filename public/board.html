@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>看板</title>
+  <link rel="icon" href="data:,">
+  <script>
+    // 提前应用存储的主题，避免深色偏好下闪白
+    try {
+      var t = localStorage.getItem('kanban-theme');
+      if (t && t !== 'system') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html"><button>返回列表</button></a>
+    <h1 id="board-title">看板</h1>
+    <div class="actions">
+      <input id="search-input" class="search" placeholder="搜索卡片" maxlength="100">
+      <!--EDIT_ONLY--><span id="save-status"></span>
+      <button id="source-btn">源码模式</button>
+      <button id="add-col-btn" class="primary">新建列</button><!--/EDIT_ONLY-->
+      <button id="embed-btn">嵌入分享</button>
+      <button id="theme-btn" title="点击切换主题">跟随系统</button>
+    </div>
+  </header>
+
+  <div id="board-desc" class="desc md"></div>
+  <!--EDIT_ONLY--><div id="board-desc-empty" class="desc desc-empty" hidden>点击添加看板描述</div><!--/EDIT_ONLY-->
+  <div id="board" class="board"></div>
+
+  <!--EDIT_ONLY--><div id="source-view" class="source-view" hidden>
+    <div class="source-pane">
+      <div class="source-tools">
+        <button id="board-upload">上传图片</button>
+        <button id="board-imgurl">图片链接</button>
+      </div>
+      <textarea id="source-text" spellcheck="false"></textarea>
+    </div>
+    <div>
+      <div id="source-preview" class="source-preview md"></div>
+      <div class="modal-ops" style="margin-top:8px">
+        <button id="source-apply" class="primary">应用并返回看板</button>
+        <button id="source-cancel">取消</button>
+      </div>
+    </div>
+  </div><!--/EDIT_ONLY-->
+
+  <!-- 卡片详情：默认预览，可切换源码编辑，可管理子任务与图片 -->
+  <div id="card-modal" class="overlay" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="detail-title">卡片详情</h3>
+        <div class="actions">
+          <!--EDIT_ONLY--><button id="detail-mode-btn">编辑源码</button><!--/EDIT_ONLY-->
+          <button id="detail-close">关闭</button>
+        </div>
+      </div>
+      <div id="detail-preview" class="modal-preview md"></div>
+      <!--EDIT_ONLY--><div id="detail-source" hidden>
+        <div class="source-row">
+          <textarea id="detail-text" spellcheck="false" placeholder="卡片的 Markdown 源码"></textarea>
+          <div id="detail-live" class="modal-preview md"></div>
+        </div>
+        <div class="modal-ops">
+          <button id="detail-apply" class="primary">应用</button>
+          <button id="detail-revert">放弃修改</button>
+        </div>
+      </div>
+      <div id="detail-subtask" class="subtask-bar">
+        <input id="subtask-input" placeholder="添加子任务，回车确认" maxlength="200">
+        <button id="subtask-add" class="primary">添加子任务</button>
+      </div>
+      <div class="modal-ops">
+        <button id="detail-delete" class="danger">删除卡片</button>
+        <span class="ops-spacer"></span>
+        <button id="detail-upload">上传图片</button>
+        <button id="detail-imgurl">图片链接</button>
+      </div><!--/EDIT_ONLY-->
+    </div>
+  </div>
+
+  <!--EDIT_ONLY-->
+  <!-- 看板描述编辑 -->
+  <div id="desc-modal" class="overlay" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3>看板描述</h3>
+        <div class="actions">
+          <button id="desc-mode-btn">编辑源码</button>
+          <button id="desc-close">关闭</button>
+        </div>
+      </div>
+      <div id="desc-preview" class="modal-preview md"></div>
+      <div id="desc-source" hidden>
+        <textarea id="desc-text" spellcheck="false" placeholder="看板描述（Markdown）"></textarea>
+        <div class="modal-ops">
+          <button id="desc-apply" class="primary">应用</button>
+          <button id="desc-revert">放弃修改</button>
+        </div>
+      </div>
+      <div class="modal-ops">
+        <span class="ops-spacer"></span>
+        <button id="desc-upload">上传图片</button>
+        <button id="desc-imgurl">图片链接</button>
+      </div>
+    </div>
+  </div>
+  <!--/EDIT_ONLY-->
+
+  <!-- 嵌入分享：生成 iframe 代码 -->
+  <div id="embed-modal" class="overlay" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3>嵌入分享</h3>
+        <div class="actions">
+          <button id="embed-close">关闭</button>
+        </div>
+      </div>
+      <div class="embed-sizes">
+        <label>宽度 <input id="embed-w" type="number" min="200" max="4000" value="800"> px</label>
+        <label>高度 <input id="embed-h" type="number" min="200" max="4000" value="600"> px</label>
+        <label class="embed-check"><input type="checkbox" id="embed-hide-topbar" checked> 隐藏顶栏</label>
+      </div>
+      <div id="embed-preview-wrap">
+        <iframe id="embed-preview" title="嵌入预览"></iframe>
+      </div>
+      <div class="embed-note">预览为当前看板在所选尺寸下的效果，生成代码中的地址为已配置的网站URL。</div>
+      <textarea id="embed-code" readonly spellcheck="false" placeholder="iframe 代码将显示在这里"></textarea>
+      <div id="embed-hint" class="empty" hidden></div>
+      <div class="modal-ops">
+        <span class="ops-spacer"></span>
+        <button id="embed-copy" class="primary">复制代码</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 图片灯箱预览：滚轮/双指缩放，拖动平移，右上角按钮关闭 -->
+  <div id="lightbox" class="overlay lightbox" hidden>
+    <button id="lightbox-close" type="button">关闭</button>
+    <img id="lightbox-img" alt="图片预览" draggable="false">
+    <div class="lightbox-tip">滚轮或双指缩放，拖动平移，Esc 或右上角按钮关闭</div>
+  </div>
+
+  <!--EDIT_ONLY--><input type="file" id="file-input" accept="image/*" hidden><!--/EDIT_ONLY-->
+
+  <script src="vendor/marked.umd.js"></script>
+  <!--EDIT_ONLY--><script src="vendor/sortable.min.js"></script><!--/EDIT_ONLY-->
+  <script src="board-md.js"></script>
+  <!--EDIT_ONLY--><script src="board-edit-md.js"></script><!--/EDIT_ONLY-->
+  <script src="data.js"></script>
+  <script src="theme.js"></script>
+  <script src="board-core.js"></script>
+  <script src="board.js"></script>
+</body>
+</html>
